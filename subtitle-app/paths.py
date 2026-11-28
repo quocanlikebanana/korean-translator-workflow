@@ -28,11 +28,12 @@ def find_videos(input_dir: Path) -> list[Path]:
     return sorted(found, key=lambda p: p.relative_to(input_dir).as_posix())
 
 
-def output_paths(video: Path, input_dir: Path, version_dir: Path) -> dict[str, Path]:
-    """Mirror the video's relative path under version_dir."""
+def output_paths(video: Path, input_dir: Path, version_dir: Path, mkdir: bool = True) -> dict[str, Path]:
+    """Mirror the video's relative path under version_dir (mkdir=False for --dry-run)."""
     rel = video.relative_to(input_dir)
     out_dir = version_dir / rel.parent
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if mkdir:
+        out_dir.mkdir(parents=True, exist_ok=True)
     return {
         "mp4": out_dir / f"{rel.stem}.mp4",
         "ko_srt": out_dir / f"{rel.stem}.ko.srt",
