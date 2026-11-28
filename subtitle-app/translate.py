@@ -70,8 +70,14 @@ def refine_prompt(head: str, pairs: list[tuple[int, str, str]], context: list[st
 Each line below is: [number] Korean ||| draft English.
 Rules:
 - Return the final English for every line as "[number] English", one per line, same numbers.
-- Fix mistranslations, wrong music theory, misread speech-recognition errors, terms that are
-  inconsistent with the glossary or earlier lines, and unnatural phrasing. Keep good lines as they are.
+- Use your knowledge of music theory and piano playing to understand what the teacher means:
+  which chord, degree, interval, voicing or hand movement is being described, and how it resolves.
+  Use that understanding to verify the draft and to see through speech-recognition errors.
+- Respect the content: translate what the teacher says, not what a textbook would say. Do not add
+  explanations, names or notes the teacher did not say, do not "correct" the teacher, and keep their
+  own wording, examples and casual tone. Only fix the translation, never the lesson.
+- Fix mistranslations, misread speech-recognition errors, terms that are inconsistent with the
+  glossary or earlier lines, and unnatural phrasing. Keep good lines as they are.
 - Each line must still match its own Korean line: do not move content between lines, merge or split.
 - Keep lines short enough to read on screen.
 - Output ONLY the final lines. No Korean, no notes, no code fences.
