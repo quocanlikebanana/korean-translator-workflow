@@ -46,7 +46,7 @@ def process_video(video: Path, out: dict[str, Path], version_id: str, mode: str,
     else:
         log(f"{tag} translating...")
         if not dry:
-            translate_srt(out["ko_srt"], out["en_srt"])
+            translate_srt(out["ko_srt"], out["en_srt"], video.relative_to(config.INPUT_DIR).with_suffix("").as_posix())
         did = True
 
     if out["mp4"].exists():

@@ -16,7 +16,8 @@ output/
 │   ├── run.log
 │   ├── harmony-basics/ep01.mp4            # video with English subs
 │   ├── harmony-basics/ep01.ko.srt         # Korean transcript
-│   ├── harmony-basics/ep01.en.srt         # English translation
+│   ├── harmony-basics/ep01.en.srt         # English translation (final)
+│   ├── harmony-basics/ep01.en.draft.srt   # first-pass translation, before review
 │   ├── advanced/chords/ep01.mp4
 │   ├── advanced/chords/ep01.ko.srt
 │   └── advanced/chords/ep01.en.srt
@@ -38,7 +39,7 @@ output/
 
 **Costs**
 - AssemblyAI: about **$0.15 per audio hour** (Universal-2, which AssemblyAI uses for Korean). Check current prices at https://www.assemblyai.com/pricing. Transcripts are reused on later runs, so each episode is paid for once.
-- Claude translation: uses the runner's **Claude Pro plan limits**, no extra charge. A long episode can use a noticeable part of the 5-hour usage window; when the limit is hit the run stops and can be resumed.
+- Claude translation: uses the runner's **Claude Pro plan limits**, no extra charge. The defaults favour accuracy: `CLAUDE_MODEL = "opus"`, the whole Korean transcript is sent with every call, and a second review pass (`REFINE_PASS`) roughly doubles usage. A long episode can use a large part of the 5-hour usage window; when the limit is hit the run stops and can be resumed. To use less, set `CLAUDE_MODEL = "sonnet"` and/or `REFINE_PASS = False` in `config.py`.
 
 ## 3. First-time setup
 
@@ -108,14 +109,14 @@ The exit code is 0 when every file succeeded, otherwise 1. The last lines printe
 | `paths.py` | Finds input videos, builds the mirrored output paths, creates version IDs, finds reusable transcripts. |
 | `audio.py` | `ffmpeg` → mono 16 kHz MP3 (small upload), and `has_audio_stream` (ffprobe). |
 | `transcribe.py` | Uploads the audio to AssemblyAI (`language_code="ko"`), writes `.ko.srt`. Logs the transcript ID. No automatic retries. |
-| `translate.py` | Parses the SRT, sends only `[index] text` lines to `claude -p` in chunks of `TRANSLATE_CHUNK_SIZE` (with the last few English lines as context), validates that every index came back, retries up to `TRANSLATE_RETRIES` times, then rebuilds the SRT with the **original timestamps**. Written via a temp file, so a half-done `.en.srt` never exists. |
+| `translate.py` | Parses the SRT and sends only `[index] text` lines to `claude -p`, in chunks of `TRANSLATE_CHUNK_SIZE`. Each call also gets `VIDEO_CONTEXT`, `GLOSSARY`, the episode path (e.g. `advanced/chords/ep01`), the whole Korean transcript (`SEND_FULL_TRANSCRIPT`) and the last `TRANSLATE_CONTEXT_LINES` English lines. **Pass 1** translates and saves `.en.draft.srt`. **Pass 2** (`REFINE_PASS`) sends Korean + draft side by side and asks Claude to fix mistranslations, music-theory errors and inconsistent terms. Every reply is checked (every index back, none extra or empty) and retried up to `TRANSLATE_RETRIES` times. The SRT is rebuilt with the **original timestamps**, via a temp file, so a half-done `.en.srt` never exists. |
 | `mux.py` | Writes the output MP4 via a `.tmp.mp4` file, then renames it. |
 | `main.py` | Runs the steps for each video, one at a time; logs everything. |
 | `check_setup.py` | Checks requirements. |
 
 **Per video**, each step is skipped if its output file already exists:
 1. **Transcript** (`.ko.srt`): copied from the newest earlier version that has one (log says `transcript reused from ...`), unless `REUSE_TRANSCRIPTS = False`; otherwise audio extraction + AssemblyAI. The audio file is deleted afterwards unless `KEEP_AUDIO = True`.
-2. **Translation** (`.en.srt`).
+2. **Translation** (`.en.srt`). If `.en.draft.srt` exists (the run stopped during the review pass), pass 1 is skipped. Compare the draft with `.en.srt` to see what the review changed.
 3. **Mux** (`.mp4`).
 
 **Versioning:** each run creates `output/<YYYYMMDD-HHMMSS>/` once at startup. Nothing in earlier versions or `input/` is modified. To redo something, start a new run (transcripts are still reused). To redo a transcript too, set `REUSE_TRANSCRIPTS = False` in `config.py` for that run.

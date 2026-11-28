@@ -22,12 +22,16 @@ CHARS_PER_CAPTION = 32
 # Copy .ko.srt from the latest earlier version instead of paying AssemblyAI again
 REUSE_TRANSCRIPTS = True
 
-# Model passed to `claude -p --model`
-CLAUDE_MODEL = "sonnet"
+# Model passed to `claude -p --model` ("opus" = most accurate; "sonnet" uses less of the Pro limit)
+CLAUDE_MODEL = "opus"
 # Subtitle entries per `claude -p` call
 TRANSLATE_CHUNK_SIZE = 150
 # Previously translated lines sent as context
-TRANSLATE_CONTEXT_LINES = 3
+TRANSLATE_CONTEXT_LINES = 20
+# Send the whole Korean transcript with every call, so each chunk knows the full lesson
+SEND_FULL_TRANSCRIPT = True
+# Second pass: Claude reviews the draft against the Korean and fixes errors (about 2x Pro usage)
+REFINE_PASS = True
 # Retries per chunk when the reply fails validation
 TRANSLATE_RETRIES = 2
 # Timeout per `claude -p` call, in seconds
