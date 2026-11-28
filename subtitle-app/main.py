@@ -33,7 +33,7 @@ def process_video(video: Path, out: dict[str, Path], version_id: str, mode: str,
             shutil.copy2(old, out["ko_srt"])
         did = True
     else:
-        log(f"{tag} extracting audio + transcribing (AssemblyAI)…")
+        log(f"{tag} extracting audio + transcribing (AssemblyAI)...")
         if not dry:
             extract_audio(video, out["audio"])
             transcribe_to_srt(out["audio"], out["ko_srt"])
@@ -44,7 +44,7 @@ def process_video(video: Path, out: dict[str, Path], version_id: str, mode: str,
     if out["en_srt"].exists():
         log(f"{tag} translation exists, skipping")
     else:
-        log(f"{tag} translating…")
+        log(f"{tag} translating...")
         if not dry:
             translate_srt(out["ko_srt"], out["en_srt"])
         did = True
@@ -52,7 +52,7 @@ def process_video(video: Path, out: dict[str, Path], version_id: str, mode: str,
     if out["mp4"].exists():
         log(f"{tag} video exists, skipping")
     else:
-        log(f"{tag} muxing subtitles ({mode})…")
+        log(f"{tag} muxing subtitles ({mode})...")
         if not dry:
             mux(video, out["en_srt"], out["mp4"], mode)
         did = True
@@ -97,7 +97,7 @@ def main() -> int:
     done, skipped, failed = 0, 0, []
     for n, video in enumerate(videos, 1):
         rel = video.relative_to(config.INPUT_DIR).as_posix()
-        tag = f"[{n}/{len(videos)}] {rel} —"
+        tag = f"[{n}/{len(videos)}] {rel} -"
         try:
             out = paths.output_paths(video, config.INPUT_DIR, version_dir, mkdir=not args.dry_run)
             if process_video(video, out, version_id, args.mode, tag, args.dry_run):

@@ -8,7 +8,7 @@ import config
 
 def transcribe_to_srt(audio: Path, srt_out: Path) -> Path:
     if not config.ASSEMBLYAI_API_KEY:
-        raise RuntimeError("ASSEMBLYAI_API_KEY is not set — copy .env.example to .env")
+        raise RuntimeError("ASSEMBLYAI_API_KEY is not set - copy .env.example to .env")
     aai.settings.api_key = config.ASSEMBLYAI_API_KEY
     # speech_models left unset on purpose: for Korean, AssemblyAI falls back to Universal-2.
     # (Checked against assemblyai SDK 1.10; the old singular speech_model is deprecated.)
