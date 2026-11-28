@@ -30,7 +30,9 @@ def build_prompt(lines: list[tuple[int, str]], context: list[str]) -> str:
     glossary = "\n".join(f"{k} = {v}" for k, v in config.GLOSSARY.items()) or "none"
     body = "\n".join(f"[{i}] {t}" for i, t in lines)
     return f"""You are translating Korean subtitles to natural, concise English.
-Topic: {config.VIDEO_CONTEXT}
+About these videos:
+{config.VIDEO_CONTEXT}
+
 Glossary (always use these translations): {glossary}
 
 Rules:
